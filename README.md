@@ -2,15 +2,24 @@
 
 Aplikasi Android pembaca komik berbasis **Kotlin + Jetpack Compose** dengan arsitektur **MVVM**, **Room**, dan **Coil**.
 
-## Status: Tahap 1 — Pembaca File CBZ Lokal
+## Status: Tahap 2 — Perpustakaan Lengkap & Pengaturan Tema
 
-Fitur yang sudah dibuat di Tahap 1:
+### Tahap 1 — Pembaca File CBZ Lokal
 - **Pembaca CBZ lokal** melalui Android Storage Access Framework (`Buka CBZ`) dengan izin URI persisten.
 - **Natural sort halaman** (`page_2.jpg` tampil sebelum `page_10.jpg`) dan filter file non-gambar / `__MACOSX`.
 - **Coil custom `CbzPageFetcher`** agar gambar dibaca langsung dari dalam arsip `.cbz` tanpa mengekstrak seluruh file ke disk.
-- **Room Database** untuk menyimpan daftar komik yang diimpor, mode baca, dan **penanda halaman terakhir**.
 - **Interface `ComicSource`** siap diperluas untuk sumber legal lain (server pribadi OPDS/REST, domain publik, dll.).
-- **Mode baca dasar**: Kiri-ke-Kanan (`LTR`), Kanan-ke-Kiri (`RTL`), dan Gulir Vertikal (`Webtoon`), lengkap dengan pinch-to-zoom, double-tap zoom, slider halaman, dan mode gelap.
+- **Mode baca**: Kiri-ke-Kanan (`LTR`), Kanan-ke-Kiri (`RTL`), dan Gulir Vertikal (`Webtoon`), lengkap dengan pinch-to-zoom, double-tap zoom, slider halaman, dan penanda halaman terakhir otomatis.
+
+### Tahap 2 — Perpustakaan, Kategori, Pencarian, Filter & Tema
+- **Pencarian real-time** berdasarkan judul atau kategori dari `TopAppBar`.
+- **Chip kategori** dinamis (`Semua`, `Lokal`, `Manga`, `Manhwa`, `Manhua`, `Komik Barat`, + kategori buatan sendiri).
+- **Filter status & urutkan** lewat Bottom Sheet:
+  - Status: `Semua`, `Belum Dibaca`, `Sedang Dibaca`, `Selesai`, `Favorit`.
+  - Urutkan: `Terakhir Dibaca`, `Terbaru Ditambahkan`, `Judul (A–Z)`, `Halaman Terbanyak`.
+- **Opsi komik (tekan lama / tombol `⋮`)**: edit judul, atur kategori, toggle favorit, pilih mode baca default, lanjut baca, atau hapus dari perpustakaan.
+- **Toggle mode gelap/terang** yang tersimpan permanen.
+- **Room Database v2** dengan `MIGRATION_1_2` (menambah kolom `isFavorite` tanpa menghapus data lama).
 
 ## Cara Build & Menjalankan (Tanpa Android Studio — GitHub Actions)
 

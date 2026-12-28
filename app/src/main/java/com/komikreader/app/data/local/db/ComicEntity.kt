@@ -17,7 +17,8 @@ data class ComicEntity(
     val lastReadAt: Long,
     val addedAt: Long,
     val category: String,
-    val readingMode: String
+    val readingMode: String,
+    val isFavorite: Boolean = false
 ) {
     fun toDomain(): Comic = Comic(
         id = id,
@@ -31,7 +32,8 @@ data class ComicEntity(
         addedAt = addedAt,
         category = category,
         readingMode = runCatching { ReadingMode.valueOf(readingMode) }
-            .getOrDefault(ReadingMode.LEFT_TO_RIGHT)
+            .getOrDefault(ReadingMode.LEFT_TO_RIGHT),
+        isFavorite = isFavorite
     )
 
     companion object {
@@ -46,7 +48,8 @@ data class ComicEntity(
             lastReadAt = comic.lastReadAt,
             addedAt = comic.addedAt,
             category = comic.category,
-            readingMode = comic.readingMode.name
+            readingMode = comic.readingMode.name,
+            isFavorite = comic.isFavorite
         )
     }
 }

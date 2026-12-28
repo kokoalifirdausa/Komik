@@ -3,6 +3,7 @@ package com.komikreader.app
 import android.app.Application
 import coil.ImageLoader
 import coil.ImageLoaderFactory
+import com.komikreader.app.data.local.ThemePreferences
 import com.komikreader.app.data.local.db.ComicDatabase
 import com.komikreader.app.data.repository.LocalComicRepository
 import com.komikreader.app.data.source.local.CbzReader
@@ -14,6 +15,7 @@ class AppContainer(application: Application) {
     val cbzReader = CbzReader(application)
     val localCbzSource = LocalCbzSource(cbzReader)
     val database = ComicDatabase.getInstance(application)
+    val themePreferences = ThemePreferences(application)
     val repository = LocalComicRepository(
         comicDao = database.comicDao(),
         localCbzSource = localCbzSource

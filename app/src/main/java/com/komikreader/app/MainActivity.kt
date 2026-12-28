@@ -4,6 +4,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.komikreader.app.ui.navigation.AppNavHost
 import com.komikreader.app.ui.theme.KomikReaderTheme
 
@@ -12,11 +14,17 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        val repository = (application as ComicApp).container.repository
+        val container = (application as ComicApp).container
 
         setContent {
-            KomikReaderTheme(darkTheme = true) {
-                AppNavHost(repository = repository)
+            val isDarkMode by container.themePreferences.isDarkMode.collectAsStateWithLifecycle()
+
+            KomikReaderTheme(darkTheme = isDarkMode) {
+                AppNavHost(
+                    repository = container.repository,
+                    isDarkMode = isDarkMode,
+                    onToggleDarkMode = container.themePreferences::toggleDarkMode
+                )
             }
         }
     }

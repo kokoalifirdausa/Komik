@@ -20,7 +20,11 @@ private object Routes {
 }
 
 @Composable
-fun AppNavHost(repository: LocalComicRepository) {
+fun AppNavHost(
+    repository: LocalComicRepository,
+    isDarkMode: Boolean,
+    onToggleDarkMode: () -> Unit
+) {
     val navController = rememberNavController()
 
     NavHost(
@@ -33,6 +37,8 @@ fun AppNavHost(repository: LocalComicRepository) {
             )
             LibraryScreen(
                 viewModel = vm,
+                isDarkMode = isDarkMode,
+                onToggleDarkMode = onToggleDarkMode,
                 onOpenComic = { comicId ->
                     navController.navigate(Routes.reader(comicId))
                 }

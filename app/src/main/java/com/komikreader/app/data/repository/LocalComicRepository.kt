@@ -25,12 +25,14 @@ class LocalComicRepository(
         val existing = comicDao.getById(inspected.id)
         val merged = if (existing != null) {
             inspected.copy(
+                title = existing.title,
                 lastReadPage = existing.lastReadPage.coerceIn(0, (inspected.pageCount - 1).coerceAtLeast(0)),
                 lastReadAt = existing.lastReadAt,
                 addedAt = existing.addedAt,
                 category = existing.category,
                 readingMode = runCatching { ReadingMode.valueOf(existing.readingMode) }
-                    .getOrDefault(ReadingMode.LEFT_TO_RIGHT)
+                    .getOrDefault(ReadingMode.LEFT_TO_RIGHT),
+                isFavorite = existing.isFavorite
             )
         } else {
             inspected
@@ -54,6 +56,22 @@ class LocalComicRepository(
 
     suspend fun updateReadingMode(comicId: String, mode: ReadingMode) {
         comicDao.updateReadingMode(id = comicId, mode = mode.name)
+    }
+
+    suspend fun updateCategory(comicId: String, category: String) {
+        val clean = category.trim().ifBlank { "Lokal" }
+        comicDao.updateCategory(id = comicId, category = clean)
+    }
+
+    suspend fun updateFavorite(comicId: String, isFavorite: Boolean) {
+        comicDao.updateFavorite(id = comicId, isFavorite = isFavorite)
+    }
+
+    suspend fun updateTitle(comicId: String, title: String) {
+        val clean = title.trim()
+        if (clean.isNotEmpty()) {
+            comicDao.updateTitle(id = comicId, title = clean)
+        }
     }
 
     suspend fun deleteComic(comicId: String) {
