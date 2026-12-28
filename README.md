@@ -2,7 +2,7 @@
 
 Aplikasi Android pembaca komik berbasis **Kotlin + Jetpack Compose** dengan arsitektur **MVVM**, **Room**, dan **Coil**.
 
-## Status: Tahap 2 — Perpustakaan Lengkap & Pengaturan Tema
+## Status: Tahap 3 — Riwayat Baca, Server Pribadi & Unduhan Offline
 
 ### Tahap 1 — Pembaca File CBZ Lokal
 - **Pembaca CBZ lokal** melalui Android Storage Access Framework (`Buka CBZ`) dengan izin URI persisten.
@@ -19,7 +19,28 @@ Aplikasi Android pembaca komik berbasis **Kotlin + Jetpack Compose** dengan arsi
   - Urutkan: `Terakhir Dibaca`, `Terbaru Ditambahkan`, `Judul (A–Z)`, `Halaman Terbanyak`.
 - **Opsi komik (tekan lama / tombol `⋮`)**: edit judul, atur kategori, toggle favorit, pilih mode baca default, lanjut baca, atau hapus dari perpustakaan.
 - **Toggle mode gelap/terang** yang tersimpan permanen.
-- **Room Database v2** dengan `MIGRATION_1_2` (menambah kolom `isFavorite` tanpa menghapus data lama).
+
+### Tahap 3 — Riwayat Baca, Server Pribadi & Unduhan Offline
+- **Navigasi bawah** (`Perpustakaan`, `Riwayat`, `Server`).
+- **Riwayat baca** (Room DB v3 `MIGRATION_2_3`) otomatis mencatat komik terakhir dibaca, halaman, dan waktu relatif.
+- **`PersonalServerSource`** (implementasi `ComicSource`) untuk mengambil katalog komik dari server pribadi berbasis JSON (`catalog.json`).
+- **`OfflineDownloader`** mengunduh file `.cbz` ke penyimpanan internal aplikasi dan otomatis memasukkannya ke perpustakaan agar bisa dibaca offline.
+
+Contoh format `catalog.json` di server pribadi (bisa dijalankan cepat dengan `python -m http.server 8080`):
+```json
+{
+  "comics": [
+    {
+      "id": "komik-01",
+      "title": "Contoh Komik Legal",
+      "downloadUrl": "komik-01.cbz",
+      "coverUrl": "covers/komik-01.jpg",
+      "category": "Manga",
+      "pageCount": 24
+    }
+  ]
+}
+```
 
 ## Cara Build & Menjalankan (Tanpa Android Studio — GitHub Actions)
 

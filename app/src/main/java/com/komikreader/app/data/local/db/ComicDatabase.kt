@@ -8,12 +8,13 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
-    entities = [ComicEntity::class],
-    version = 2,
+    entities = [ComicEntity::class, ReadHistoryEntity::class],
+    version = 3,
     exportSchema = false
 )
 abstract class ComicDatabase : RoomDatabase() {
     abstract fun comicDao(): ComicDao
+    abstract fun readHistoryDao(): ReadHistoryDao
 
     companion object {
         @Volatile
@@ -25,6 +26,25 @@ abstract class ComicDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `read_history` (
+                        `comicId` TEXT NOT NULL,
+                        `title` TEXT NOT NULL,
+                        `uriString` TEXT NOT NULL,
+                        `coverEntryName` TEXT,
+                        `pageIndex` INTEGER NOT NULL,
+                        `pageCount` INTEGER NOT NULL,
+                        `readAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`comicId`)
+                    )
+                    """.trimIndent()
+                )
+            }
+        }
+
         fun getInstance(context: Context): ComicDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(
@@ -32,7 +52,7 @@ abstract class ComicDatabase : RoomDatabase() {
                     ComicDatabase::class.java,
                     "komik_reader.db"
                 )
-                    .addMigrations(MIGRATION_1_2)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                     .build()
                     .also { INSTANCE = it }
             }

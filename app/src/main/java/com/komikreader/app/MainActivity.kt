@@ -21,7 +21,7 @@ class MainActivity : ComponentActivity() {
 
             KomikReaderTheme(darkTheme = isDarkMode) {
                 AppNavHost(
-                    repository = container.repository,
+                    container = container,
                     isDarkMode = isDarkMode,
                     onToggleDarkMode = container.themePreferences::toggleDarkMode
                 )

@@ -3,8 +3,11 @@ package com.komikreader.app.data.repository
 import android.net.Uri
 import com.komikreader.app.data.local.db.ComicDao
 import com.komikreader.app.data.local.db.ComicEntity
+import com.komikreader.app.data.local.db.ReadHistoryDao
+import com.komikreader.app.data.local.db.ReadHistoryEntity
 import com.komikreader.app.data.model.Comic
 import com.komikreader.app.data.model.Page
+import com.komikreader.app.data.model.ReadHistory
 import com.komikreader.app.data.model.ReadingMode
 import com.komikreader.app.data.source.local.LocalCbzSource
 import kotlinx.coroutines.flow.Flow
@@ -12,15 +15,23 @@ import kotlinx.coroutines.flow.map
 
 class LocalComicRepository(
     private val comicDao: ComicDao,
+    private val readHistoryDao: ReadHistoryDao,
     private val localCbzSource: LocalCbzSource
 ) {
     fun observeComics(): Flow<List<Comic>> =
         comicDao.observeAll().map { entities -> entities.map { it.toDomain() } }
 
+    fun observeHistory(): Flow<List<ReadHistory>> =
+        readHistoryDao.observeAll().map { entities -> entities.map { it.toDomain() } }
+
     suspend fun getComicById(id: String): Comic? =
         comicDao.getById(id)?.toDomain()
 
-    suspend fun importCbz(uri: Uri): Comic {
+    suspend fun importCbz(
+        uri: Uri,
+        overrideTitle: String? = null,
+        overrideCategory: String? = null
+    ): Comic {
         val inspected = localCbzSource.inspectLocalCbz(uri)
         val existing = comicDao.getById(inspected.id)
         val merged = if (existing != null) {
@@ -35,7 +46,10 @@ class LocalComicRepository(
                 isFavorite = existing.isFavorite
             )
         } else {
-            inspected
+            inspected.copy(
+                title = overrideTitle?.takeIf { it.isNotBlank() } ?: inspected.title,
+                category = overrideCategory?.takeIf { it.isNotBlank() } ?: inspected.category
+            )
         }
         comicDao.upsert(ComicEntity.fromDomain(merged))
         return merged
@@ -47,11 +61,27 @@ class LocalComicRepository(
     }
 
     suspend fun saveProgress(comicId: String, pageIndex: Int) {
+        val now = System.currentTimeMillis()
+        val safePage = pageIndex.coerceAtLeast(0)
         comicDao.updateProgress(
             id = comicId,
-            page = pageIndex.coerceAtLeast(0),
-            timestamp = System.currentTimeMillis()
+            page = safePage,
+            timestamp = now
         )
+        val comic = comicDao.getById(comicId)
+        if (comic != null) {
+            readHistoryDao.upsert(
+                ReadHistoryEntity(
+                    comicId = comic.id,
+                    title = comic.title,
+                    uriString = comic.uriString,
+                    coverEntryName = comic.coverEntryName,
+                    pageIndex = safePage,
+                    pageCount = comic.pageCount,
+                    readAt = now
+                )
+            )
+        }
     }
 
     suspend fun updateReadingMode(comicId: String, mode: ReadingMode) {
@@ -76,5 +106,14 @@ class LocalComicRepository(
 
     suspend fun deleteComic(comicId: String) {
         comicDao.deleteById(comicId)
+        readHistoryDao.deleteByComicId(comicId)
+    }
+
+    suspend fun deleteHistoryItem(comicId: String) {
+        readHistoryDao.deleteByComicId(comicId)
+    }
+
+    suspend fun clearAllHistory() {
+        readHistoryDao.clearAll()
     }
 }

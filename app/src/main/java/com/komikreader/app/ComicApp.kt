@@ -3,11 +3,14 @@ package com.komikreader.app
 import android.app.Application
 import coil.ImageLoader
 import coil.ImageLoaderFactory
+import com.komikreader.app.data.download.OfflineDownloader
+import com.komikreader.app.data.local.ServerPreferences
 import com.komikreader.app.data.local.ThemePreferences
 import com.komikreader.app.data.local.db.ComicDatabase
 import com.komikreader.app.data.repository.LocalComicRepository
 import com.komikreader.app.data.source.local.CbzReader
 import com.komikreader.app.data.source.local.LocalCbzSource
+import com.komikreader.app.data.source.remote.PersonalServerSource
 import com.komikreader.app.ui.reader.coil.CbzPageFetcher
 import com.komikreader.app.ui.reader.coil.CbzPageKeyer
 
@@ -16,8 +19,12 @@ class AppContainer(application: Application) {
     val localCbzSource = LocalCbzSource(cbzReader)
     val database = ComicDatabase.getInstance(application)
     val themePreferences = ThemePreferences(application)
+    val serverPreferences = ServerPreferences(application)
+    val personalServerSource = PersonalServerSource { serverPreferences.serverUrl.value }
+    val offlineDownloader = OfflineDownloader(application)
     val repository = LocalComicRepository(
         comicDao = database.comicDao(),
+        readHistoryDao = database.readHistoryDao(),
         localCbzSource = localCbzSource
     )
 }
