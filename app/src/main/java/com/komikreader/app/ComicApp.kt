@@ -1,0 +1,41 @@
+package com.komikreader.app
+
+import android.app.Application
+import coil.ImageLoader
+import coil.ImageLoaderFactory
+import com.komikreader.app.data.local.db.ComicDatabase
+import com.komikreader.app.data.repository.LocalComicRepository
+import com.komikreader.app.data.source.local.CbzReader
+import com.komikreader.app.data.source.local.LocalCbzSource
+import com.komikreader.app.ui.reader.coil.CbzPageFetcher
+import com.komikreader.app.ui.reader.coil.CbzPageKeyer
+
+class AppContainer(application: Application) {
+    val cbzReader = CbzReader(application)
+    val localCbzSource = LocalCbzSource(cbzReader)
+    val database = ComicDatabase.getInstance(application)
+    val repository = LocalComicRepository(
+        comicDao = database.comicDao(),
+        localCbzSource = localCbzSource
+    )
+}
+
+class ComicApp : Application(), ImageLoaderFactory {
+    lateinit var container: AppContainer
+        private set
+
+    override fun onCreate() {
+        super.onCreate()
+        container = AppContainer(this)
+    }
+
+    override fun newImageLoader(): ImageLoader {
+        return ImageLoader.Builder(this)
+            .components {
+                add(CbzPageKeyer())
+                add(CbzPageFetcher.Factory(container.cbzReader))
+            }
+            .crossfade(true)
+            .build()
+    }
+}
