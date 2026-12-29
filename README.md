@@ -2,7 +2,7 @@
 
 Aplikasi Android pembaca komik berbasis **Kotlin + Jetpack Compose** dengan arsitektur **MVVM**, **Room**, dan **Coil**.
 
-## Status: Tahap 3 — Riwayat Baca, Server Pribadi & Unduhan Offline
+## Status: Lengkap (Tahap 1–4 Selesai — v1.0.0)
 
 ### Tahap 1 — Pembaca File CBZ Lokal
 - **Pembaca CBZ lokal** melalui Android Storage Access Framework (`Buka CBZ`) dengan izin URI persisten.
@@ -55,7 +55,9 @@ Proyek ini sudah dilengkapi workflow [build-apk.yml](.github/workflows/build-apk
 
 > Tips: Workflow juga bisa dijalankan manual kapan saja lewat tombol **Run workflow** di tab **Actions**.
 
-## Rencana Tahap Berikutnya
-- **Tahap 2**: Perpustakaan lengkap (kategori, pencarian, filter status/progres, pengaturan tema gelap/terang, kelola chapter).
-- **Tahap 3**: Riwayat baca & integrasi **server pribadi** (`PersonalServerSource`) + **unduhan offline**.
-- **Tahap 4**: **Backup & restore** data perpustakaan (JSON).
+### Tahap 4 — Pengaturan, Backup & Restore
+- **Tab Pengaturan** di navigasi bawah (`Perpustakaan`, `Riwayat`, `Server`, `Pengaturan`).
+- **Backup & Restore JSON** melalui Android SAF (`CreateDocument` / `OpenDocument`) yang menyimpan & memulihkan daftar perpustakaan, kategori, favorit, mode baca, penanda halaman terakhir, riwayat baca, tema gelap/terang, dan URL server pribadi.
+
+## Semua Tahap Selesai
+Semua fitur utama sudah terimplementasi. Untuk pengembangan lanjutan, sumber legal baru cukup dibuat dengan mengimplementasikan interface `ComicSource`.

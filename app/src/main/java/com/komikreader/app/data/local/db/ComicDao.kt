@@ -11,11 +11,17 @@ interface ComicDao {
     @Query("SELECT * FROM comics ORDER BY CASE WHEN lastReadAt > 0 THEN lastReadAt ELSE addedAt END DESC")
     fun observeAll(): Flow<List<ComicEntity>>
 
+    @Query("SELECT * FROM comics")
+    suspend fun getAllOnce(): List<ComicEntity>
+
     @Query("SELECT * FROM comics WHERE id = :id LIMIT 1")
     suspend fun getById(id: String): ComicEntity?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(comic: ComicEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertAll(comics: List<ComicEntity>)
 
     @Query("UPDATE comics SET lastReadPage = :page, lastReadAt = :timestamp WHERE id = :id")
     suspend fun updateProgress(id: String, page: Int, timestamp: Long)

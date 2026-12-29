@@ -3,6 +3,7 @@ package com.komikreader.app.ui.library
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -41,6 +42,8 @@ import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Badge
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -88,6 +91,7 @@ import coil.compose.AsyncImage
 import com.komikreader.app.data.model.Comic
 import com.komikreader.app.data.model.ReadingMode
 import com.komikreader.app.ui.reader.coil.CbzPageRequest
+import com.komikreader.app.ui.theme.KomikTokens
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -204,15 +208,25 @@ fun LibraryScreen(
                             Icon(Icons.Rounded.Search, contentDescription = "Cari komik")
                         }
                         IconButton(onClick = { showFilterSheet = true }) {
-                            Icon(
-                                imageVector = Icons.Rounded.FilterList,
-                                contentDescription = "Filter & urutkan",
-                                tint = if (uiState.filter.statusFilter != LibraryStatusFilter.ALL) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurface
+                            val hasStatusFilter = uiState.filter.statusFilter != LibraryStatusFilter.ALL ||
+                                uiState.filter.sortOption != LibrarySortOption.LAST_READ
+                            BadgedBox(
+                                badge = {
+                                    if (hasStatusFilter) {
+                                        Badge(containerColor = MaterialTheme.colorScheme.primary)
+                                    }
                                 }
-                            )
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.FilterList,
+                                    contentDescription = "Filter & urutkan",
+                                    tint = if (hasStatusFilter) {
+                                        MaterialTheme.colorScheme.primary
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurface
+                                    }
+                                )
+                            }
                         }
                         IconButton(onClick = onToggleDarkMode) {
                             Icon(
@@ -442,7 +456,8 @@ private fun ComicGridItem(
                 onClick = onClick,
                 onLongClick = onLongClick
             ),
-        shape = RoundedCornerShape(12.dp),
+        shape = MaterialTheme.shapes.medium,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant
         )
@@ -488,12 +503,12 @@ private fun ComicGridItem(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(6.dp))
-                        .background(Color.Black.copy(alpha = 0.72f))
+                        .background(KomikTokens.ScrimStrong)
                         .padding(horizontal = 6.dp, vertical = 2.dp)
                 ) {
                     Text(
                         text = "$currentDisplay/${comic.pageCount}",
-                        color = Color.White,
+                        color = KomikTokens.OverlayTextPrimary,
                         style = MaterialTheme.typography.labelSmall
                     )
                 }
@@ -502,35 +517,40 @@ private fun ComicGridItem(
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(6.dp))
-                            .background(Color.Black.copy(alpha = 0.72f))
+                            .background(KomikTokens.ScrimStrong)
                             .padding(3.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Favorite,
                             contentDescription = "Favorit",
-                            tint = Color(0xFFFF6B81),
+                            tint = KomikTokens.FavoriteAccent,
                             modifier = Modifier.size(12.dp)
                         )
                     }
                 }
             }
 
-            // Tombol opsi komik di pojok kanan atas
+            // Tombol opsi komik: area sentuh 48dp penuh dengan visual pill ringkas
             IconButton(
                 onClick = onMoreClick,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .padding(4.dp)
-                    .size(30.dp)
-                    .clip(RoundedCornerShape(15.dp))
-                    .background(Color.Black.copy(alpha = 0.55f))
+                    .size(48.dp)
             ) {
-                Icon(
-                    imageVector = Icons.Rounded.MoreVert,
-                    contentDescription = "Opsi komik",
-                    tint = Color.White,
-                    modifier = Modifier.size(18.dp)
-                )
+                Box(
+                    modifier = Modifier
+                        .size(28.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(KomikTokens.ScrimStrong),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.MoreVert,
+                        contentDescription = "Opsi komik ${comic.title}",
+                        tint = KomikTokens.OverlayTextPrimary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
             }
 
             // Gradien + kategori + judul + bar progres
@@ -540,23 +560,22 @@ private fun ComicGridItem(
                     .align(Alignment.BottomCenter)
                     .background(
                         Brush.verticalGradient(
-                            colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.88f))
+                            colors = listOf(Color.Transparent, KomikTokens.ScrimStrong)
                         )
                     )
             ) {
                 Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
                     Text(
                         text = comic.category,
-                        color = Color(0xFF90CAF9),
+                        color = KomikTokens.OverlayAccentLabel,
                         style = MaterialTheme.typography.labelSmall,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         text = comic.title,
-                        color = Color.White,
+                        color = KomikTokens.OverlayTextPrimary,
                         style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Medium,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -569,7 +588,7 @@ private fun ComicGridItem(
                             .fillMaxWidth()
                             .height(3.dp),
                         color = MaterialTheme.colorScheme.primary,
-                        trackColor = Color.White.copy(alpha = 0.2f)
+                        trackColor = KomikTokens.CoverTrackOverlay
                     )
                 }
             }
@@ -706,7 +725,7 @@ private fun ComicOptionsBottomSheet(
                     Icon(
                         imageVector = if (comic.isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
                         contentDescription = "Toggle favorit",
-                        tint = if (comic.isFavorite) Color(0xFFFF6B81) else MaterialTheme.colorScheme.onSurfaceVariant
+                        tint = if (comic.isFavorite) KomikTokens.FavoriteAccent else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }

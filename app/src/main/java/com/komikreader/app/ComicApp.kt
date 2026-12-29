@@ -3,6 +3,7 @@ package com.komikreader.app
 import android.app.Application
 import coil.ImageLoader
 import coil.ImageLoaderFactory
+import com.komikreader.app.data.backup.BackupManager
 import com.komikreader.app.data.download.OfflineDownloader
 import com.komikreader.app.data.local.ServerPreferences
 import com.komikreader.app.data.local.ThemePreferences
@@ -22,6 +23,13 @@ class AppContainer(application: Application) {
     val serverPreferences = ServerPreferences(application)
     val personalServerSource = PersonalServerSource { serverPreferences.serverUrl.value }
     val offlineDownloader = OfflineDownloader(application)
+    val backupManager = BackupManager(
+        context = application,
+        comicDao = database.comicDao(),
+        readHistoryDao = database.readHistoryDao(),
+        themePreferences = themePreferences,
+        serverPreferences = serverPreferences
+    )
     val repository = LocalComicRepository(
         comicDao = database.comicDao(),
         readHistoryDao = database.readHistoryDao(),

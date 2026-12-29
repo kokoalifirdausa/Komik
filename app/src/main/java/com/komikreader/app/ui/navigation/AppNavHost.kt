@@ -1,13 +1,18 @@
 package com.komikreader.app.ui.navigation
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CollectionsBookmark
 import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -33,11 +38,14 @@ import com.komikreader.app.ui.reader.ReaderScreen
 import com.komikreader.app.ui.reader.ReaderViewModel
 import com.komikreader.app.ui.server.ServerScreen
 import com.komikreader.app.ui.server.ServerViewModel
+import com.komikreader.app.ui.settings.SettingsScreen
+import com.komikreader.app.ui.settings.SettingsViewModel
 
 private object Routes {
     const val LIBRARY = "library"
     const val HISTORY = "history"
     const val SERVER = "server"
+    const val SETTINGS = "settings"
     const val READER = "reader/{comicId}"
     fun reader(comicId: String) = "reader/$comicId"
 }
@@ -51,7 +59,8 @@ private data class BottomNavTab(
 private val bottomTabs = listOf(
     BottomNavTab(Routes.LIBRARY, "Perpustakaan", Icons.Rounded.CollectionsBookmark),
     BottomNavTab(Routes.HISTORY, "Riwayat", Icons.Rounded.History),
-    BottomNavTab(Routes.SERVER, "Server", Icons.Rounded.Dns)
+    BottomNavTab(Routes.SERVER, "Server", Icons.Rounded.Dns),
+    BottomNavTab(Routes.SETTINGS, "Pengaturan", Icons.Rounded.Settings)
 )
 
 @Composable
@@ -68,22 +77,25 @@ fun AppNavHost(
     Scaffold(
         bottomBar = {
             if (showBottomBar) {
-                NavigationBar {
-                    bottomTabs.forEach { tab ->
-                        NavigationBarItem(
-                            selected = currentRoute == tab.route,
-                            onClick = {
-                                navController.navigate(tab.route) {
-                                    popUpTo(navController.graph.findStartDestination().id) {
-                                        saveState = true
+                Column {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                        bottomTabs.forEach { tab ->
+                            NavigationBarItem(
+                                selected = currentRoute == tab.route,
+                                onClick = {
+                                    navController.navigate(tab.route) {
+                                        popUpTo(navController.graph.findStartDestination().id) {
+                                            saveState = true
+                                        }
+                                        launchSingleTop = true
+                                        restoreState = true
                                     }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            },
-                            icon = { Icon(tab.icon, contentDescription = tab.label) },
-                            label = { Text(tab.label) }
-                        )
+                                },
+                                icon = { Icon(tab.icon, contentDescription = tab.label) },
+                                label = { Text(tab.label, maxLines = 1) }
+                            )
+                        }
                     }
                 }
             }
@@ -92,7 +104,7 @@ fun AppNavHost(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(if (showBottomBar) outerPadding else androidx.compose.foundation.layout.PaddingValues())
+                .padding(if (showBottomBar) outerPadding else PaddingValues())
         ) {
             NavHost(
                 navController = navController,
@@ -138,6 +150,20 @@ fun AppNavHost(
                         onOpenComic = { comicId ->
                             navController.navigate(Routes.reader(comicId))
                         }
+                    )
+                }
+
+                composable(Routes.SETTINGS) {
+                    val vm: SettingsViewModel = viewModel(
+                        factory = SettingsViewModel.Factory(
+                            repository = container.repository,
+                            backupManager = container.backupManager
+                        )
+                    )
+                    SettingsScreen(
+                        viewModel = vm,
+                        isDarkMode = isDarkMode,
+                        onToggleDarkMode = onToggleDarkMode
                     )
                 }
 

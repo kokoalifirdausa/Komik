@@ -1,6 +1,7 @@
 package com.komikreader.app.ui.history
 
 import android.text.format.DateUtils
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,6 +29,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -183,7 +185,8 @@ private fun HistoryRowCard(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(12.dp),
+        shape = MaterialTheme.shapes.medium,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant
         )
@@ -231,11 +234,23 @@ private fun HistoryRowCard(
                 )
                 Spacer(Modifier.height(4.dp))
                 val pageDisplay = (history.pageIndex + 1).coerceAtMost(history.pageCount.coerceAtLeast(1))
+                val progress = if (history.pageCount <= 0) 0f else (pageDisplay.toFloat() / history.pageCount).coerceIn(0f, 1f)
                 Text(
                     text = "Halaman $pageDisplay dari ${history.pageCount}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.primary
                 )
+                Spacer(Modifier.height(4.dp))
+                LinearProgressIndicator(
+                    progress = { progress },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(4.dp)
+                        .clip(RoundedCornerShape(2.dp)),
+                    color = MaterialTheme.colorScheme.primary,
+                    trackColor = MaterialTheme.colorScheme.outlineVariant
+                )
+                Spacer(Modifier.height(4.dp))
                 Text(
                     text = relativeTime,
                     style = MaterialTheme.typography.labelSmall,

@@ -24,6 +24,8 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.ChevronLeft
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -44,6 +46,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -56,6 +59,7 @@ import coil.compose.SubcomposeAsyncImage
 import com.komikreader.app.data.model.Page
 import com.komikreader.app.data.model.ReadingMode
 import com.komikreader.app.ui.reader.coil.CbzPageRequest
+import com.komikreader.app.ui.theme.KomikTokens
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
@@ -70,7 +74,7 @@ fun ReaderScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black)
+            .background(KomikTokens.ReaderBackground)
     ) {
         when {
             uiState.isLoading -> {
@@ -136,22 +140,26 @@ fun ReaderScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Color.Black.copy(alpha = 0.78f))
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(KomikTokens.ScrimStrong, KomikTokens.ScrimSoft, Color.Transparent)
+                        )
+                    )
                     .statusBarsPadding()
-                    .padding(horizontal = 8.dp, vertical = 6.dp),
+                    .padding(horizontal = 8.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onBack) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                         contentDescription = "Kembali",
-                        tint = Color.White
+                        tint = KomikTokens.OverlayTextPrimary
                     )
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = uiState.comic?.title ?: "Memuat...",
-                        color = Color.White,
+                        color = KomikTokens.OverlayTextPrimary,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
@@ -160,7 +168,7 @@ fun ReaderScreen(
                     if (uiState.pages.isNotEmpty()) {
                         Text(
                             text = "Halaman ${uiState.currentPageIndex + 1} dari ${uiState.pages.size}",
-                            color = Color.LightGray,
+                            color = KomikTokens.OverlayTextSecondary,
                             style = MaterialTheme.typography.labelSmall
                         )
                     }
@@ -168,7 +176,7 @@ fun ReaderScreen(
             }
         }
 
-        // Bottom Bar overlay (mode baca + slider halaman)
+        // Bottom Bar overlay (mode baca + slider halaman + tombol navigasi cepat)
         AnimatedVisibility(
             visible = controlsVisible && uiState.pages.isNotEmpty(),
             enter = fadeIn(),
@@ -178,17 +186,31 @@ fun ReaderScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Color.Black.copy(alpha = 0.78f))
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(Color.Transparent, KomikTokens.ScrimSoft, KomikTokens.ScrimStrong)
+                        )
+                    )
                     .navigationBarsPadding()
-                    .padding(horizontal = 16.dp, vertical = 10.dp)
+                    .padding(horizontal = 12.dp, vertical = 12.dp)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    IconButton(
+                        onClick = { viewModel.onPageChanged(uiState.currentPageIndex - 1) },
+                        enabled = uiState.currentPageIndex > 0
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.ChevronLeft,
+                            contentDescription = "Halaman sebelumnya",
+                            tint = if (uiState.currentPageIndex > 0) KomikTokens.OverlayTextPrimary else KomikTokens.OverlayTextSecondary.copy(alpha = 0.4f)
+                        )
+                    }
                     Text(
                         text = "${uiState.currentPageIndex + 1}",
-                        color = Color.White,
+                        color = KomikTokens.OverlayTextPrimary,
                         style = MaterialTheme.typography.labelMedium
                     )
                     Slider(
@@ -197,17 +219,29 @@ fun ReaderScreen(
                         valueRange = 0f..(uiState.pages.size - 1).coerceAtLeast(1).toFloat(),
                         modifier = Modifier
                             .weight(1f)
-                            .padding(horizontal = 12.dp)
+                            .padding(horizontal = 10.dp)
                     )
                     Text(
                         text = "${uiState.pages.size}",
-                        color = Color.White,
+                        color = KomikTokens.OverlayTextPrimary,
                         style = MaterialTheme.typography.labelMedium
                     )
+                    IconButton(
+                        onClick = { viewModel.onPageChanged(uiState.currentPageIndex + 1) },
+                        enabled = uiState.currentPageIndex < uiState.pages.lastIndex
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.ChevronRight,
+                            contentDescription = "Halaman berikutnya",
+                            tint = if (uiState.currentPageIndex < uiState.pages.lastIndex) KomikTokens.OverlayTextPrimary else KomikTokens.OverlayTextSecondary.copy(alpha = 0.4f)
+                        )
+                    }
                 }
 
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     ReadingMode.entries.forEach { mode ->

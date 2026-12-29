@@ -1,5 +1,6 @@
 package com.komikreader.app.ui.server
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -101,7 +102,8 @@ fun ServerScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(12.dp),
-                shape = RoundedCornerShape(14.dp),
+                shape = MaterialTheme.shapes.large,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceVariant
                 )
@@ -209,7 +211,8 @@ private fun RemoteComicCard(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
+        shape = MaterialTheme.shapes.medium,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant
         )
@@ -221,8 +224,8 @@ private fun RemoteComicCard(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(width = 56.dp, height = 78.dp)
-                        .clip(RoundedCornerShape(8.dp)),
+                        .size(width = 56.dp, height = 82.dp)
+                        .clip(MaterialTheme.shapes.small),
                     contentAlignment = Alignment.Center
                 ) {
                     if (item.coverUrl != null) {
