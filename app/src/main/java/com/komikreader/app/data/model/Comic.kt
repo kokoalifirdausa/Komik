@@ -12,7 +12,8 @@ data class Comic(
     val addedAt: Long = System.currentTimeMillis(),
     val category: String = "Lokal",
     val readingMode: ReadingMode = ReadingMode.LEFT_TO_RIGHT,
-    val isFavorite: Boolean = false
+    val isFavorite: Boolean = false,
+    val coverUrl: String? = null
 ) {
     val isUnread: Boolean get() = lastReadAt == 0L && lastReadPage == 0
     val isCompleted: Boolean get() = pageCount > 0 && lastReadPage >= pageCount - 1

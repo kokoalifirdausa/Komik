@@ -59,5 +59,12 @@ Proyek ini sudah dilengkapi workflow [build-apk.yml](.github/workflows/build-apk
 - **Tab Pengaturan** di navigasi bawah (`Perpustakaan`, `Riwayat`, `Server`, `Pengaturan`).
 - **Backup & Restore JSON** melalui Android SAF (`CreateDocument` / `OpenDocument`) yang menyimpan & memulihkan daftar perpustakaan, kategori, favorit, mode baca, penanda halaman terakhir, riwayat baca, tema gelap/terang, dan URL server pribadi.
 
+### Tahap 5 — Integrasi comic-api (Jelajah Online)
+- **Tab Jelajah** di navigasi bawah (`Perpustakaan`, `Jelajah`, `Riwayat`, `Server`, `Pengaturan`) untuk menjelajah katalog online dari backend `comic-api` (`C:\Users\acer\comic-api`): beranda (`/home`), peringkat harian/mingguan/bulanan (`/ranking`), pencarian (`/comics`), detail komik, dan daftar chapter.
+- **Klien `ComicApiSource`** (`data/source/remote/ComicApiSource.kt`) memakai `HttpURLConnection` + `org.json`. URL server diatur dari kolom **URL server comic-api** di tab Jelajah (default emulator `http://10.0.2.2:4100`; untuk HP fisik ganti ke IP LAN komputer, mis. `http://192.168.1.10:4100`). Source bisa diganti antara **Shinigami** dan **KomikIndo**.
+- **Baca chapter online**: chapter diimpor sebagai entri perpustakaan dengan `sourceId = "comic_api"` (`uriString = "<source>|<comicId>|<chapterId>"`), halaman diambil saat dibuka lewat `LocalComicRepository.loadPages`, dan gambar di-proxy lewat `GET /api/image`. Chapter yang sudah dibuka muncul di Perpustakaan & Riwayat seperti komik lokal, sehingga bisa dilanjutkan dengan Reader yang sama.
+- **Room v4** (`MIGRATION_3_4`) menambah kolom `coverUrl` di `comics` dan `read_history` agar cover online tampil di Perpustakaan/Riwayat; backup JSON versi 2 ikut menyimpan `coverUrl` (backup versi 1 tetap bisa direstore).
+- Jalankan backend lebih dulu: `cd C:\Users\acer\comic-api && npm run dev` (port 4100), lalu buka tab **Jelajah** di aplikasi.
+
 ## Semua Tahap Selesai
 Semua fitur utama sudah terimplementasi. Untuk pengembangan lanjutan, sumber legal baru cukup dibuat dengan mengimplementasikan interface `ComicSource`.

@@ -213,6 +213,13 @@ private fun HistoryRowCard(
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize()
                     )
+                } else if (!history.coverUrl.isNullOrBlank()) {
+                    AsyncImage(
+                        model = history.coverUrl,
+                        contentDescription = history.title,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
                 } else {
                     Icon(
                         imageVector = Icons.Rounded.Book,

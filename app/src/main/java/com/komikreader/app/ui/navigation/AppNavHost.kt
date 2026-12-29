@@ -1,5 +1,6 @@
 package com.komikreader.app.ui.navigation
 
+import android.net.Uri
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CollectionsBookmark
 import androidx.compose.material.icons.rounded.Dns
+import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.HorizontalDivider
@@ -30,6 +32,10 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.komikreader.app.AppContainer
+import com.komikreader.app.ui.explore.ExploreDetailScreen
+import com.komikreader.app.ui.explore.ExploreDetailViewModel
+import com.komikreader.app.ui.explore.ExploreScreen
+import com.komikreader.app.ui.explore.ExploreViewModel
 import com.komikreader.app.ui.history.HistoryScreen
 import com.komikreader.app.ui.history.HistoryViewModel
 import com.komikreader.app.ui.library.LibraryScreen
@@ -43,11 +49,15 @@ import com.komikreader.app.ui.settings.SettingsViewModel
 
 private object Routes {
     const val LIBRARY = "library"
+    const val EXPLORE = "explore"
     const val HISTORY = "history"
     const val SERVER = "server"
     const val SETTINGS = "settings"
     const val READER = "reader/{comicId}"
+    const val EXPLORE_DETAIL = "explore/detail/{source}/{comicId}"
     fun reader(comicId: String) = "reader/$comicId"
+    fun exploreDetail(source: String, comicId: String) =
+        "explore/detail/${Uri.encode(source)}/${Uri.encode(comicId)}"
 }
 
 private data class BottomNavTab(
@@ -58,6 +68,7 @@ private data class BottomNavTab(
 
 private val bottomTabs = listOf(
     BottomNavTab(Routes.LIBRARY, "Perpustakaan", Icons.Rounded.CollectionsBookmark),
+    BottomNavTab(Routes.EXPLORE, "Jelajah", Icons.Rounded.Explore),
     BottomNavTab(Routes.HISTORY, "Riwayat", Icons.Rounded.History),
     BottomNavTab(Routes.SERVER, "Server", Icons.Rounded.Dns),
     BottomNavTab(Routes.SETTINGS, "Pengaturan", Icons.Rounded.Settings)
@@ -120,6 +131,47 @@ fun AppNavHost(
                         onToggleDarkMode = onToggleDarkMode,
                         onOpenComic = { comicId ->
                             navController.navigate(Routes.reader(comicId))
+                        }
+                    )
+                }
+
+                composable(Routes.EXPLORE) {
+                    val vm: ExploreViewModel = viewModel(
+                        factory = ExploreViewModel.Factory(
+                            apiSource = container.comicApiSource,
+                            apiPreferences = container.apiPreferences
+                        )
+                    )
+                    ExploreScreen(
+                        viewModel = vm,
+                        onOpenComic = { source, comicId ->
+                            navController.navigate(Routes.exploreDetail(source, comicId))
+                        }
+                    )
+                }
+
+                composable(
+                    route = Routes.EXPLORE_DETAIL,
+                    arguments = listOf(
+                        navArgument("source") { type = NavType.StringType },
+                        navArgument("comicId") { type = NavType.StringType }
+                    )
+                ) { entry ->
+                    val source = entry.arguments?.getString("source") ?: return@composable
+                    val comicId = entry.arguments?.getString("comicId") ?: return@composable
+                    val vm: ExploreDetailViewModel = viewModel(
+                        factory = ExploreDetailViewModel.Factory(
+                            source = source,
+                            comicId = comicId,
+                            apiSource = container.comicApiSource,
+                            repository = container.repository
+                        )
+                    )
+                    ExploreDetailScreen(
+                        viewModel = vm,
+                        onBack = { navController.popBackStack() },
+                        onOpenComic = { savedComicId ->
+                            navController.navigate(Routes.reader(savedComicId))
                         }
                     )
                 }

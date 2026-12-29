@@ -477,6 +477,13 @@ private fun ComicGridItem(
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()
                 )
+            } else if (!comic.coverUrl.isNullOrBlank()) {
+                AsyncImage(
+                    model = comic.coverUrl,
+                    contentDescription = comic.title,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
             } else {
                 Box(
                     modifier = Modifier.fillMaxSize(),

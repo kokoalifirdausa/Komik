@@ -7,5 +7,6 @@ data class ReadHistory(
     val coverEntryName: String?,
     val pageIndex: Int,
     val pageCount: Int,
-    val readAt: Long
+    val readAt: Long,
+    val coverUrl: String? = null
 )

@@ -63,6 +63,7 @@ class BackupManager(
                                 put("category", comic.category)
                                 put("readingMode", comic.readingMode)
                                 put("isFavorite", comic.isFavorite)
+                                put("coverUrl", comic.coverUrl ?: JSONObject.NULL)
                             }
                         )
                     }
@@ -81,6 +82,7 @@ class BackupManager(
                                 put("pageIndex", item.pageIndex)
                                 put("pageCount", item.pageCount)
                                 put("readAt", item.readAt)
+                                put("coverUrl", item.coverUrl ?: JSONObject.NULL)
                             }
                         )
                     }
@@ -136,7 +138,8 @@ class BackupManager(
                     addedAt = obj.optLong("addedAt", System.currentTimeMillis()),
                     category = obj.optString("category", "Lokal").ifBlank { "Lokal" },
                     readingMode = safeMode,
-                    isFavorite = obj.optBoolean("isFavorite", false)
+                    isFavorite = obj.optBoolean("isFavorite", false),
+                    coverUrl = if (obj.isNull("coverUrl")) null else obj.optString("coverUrl").takeIf { it.isNotBlank() }
                 )
             )
         }
@@ -157,7 +160,8 @@ class BackupManager(
                     coverEntryName = if (obj.isNull("coverEntryName")) null else obj.optString("coverEntryName"),
                     pageIndex = obj.optInt("pageIndex", 0).coerceAtLeast(0),
                     pageCount = obj.optInt("pageCount", 0).coerceAtLeast(0),
-                    readAt = obj.optLong("readAt", System.currentTimeMillis())
+                    readAt = obj.optLong("readAt", System.currentTimeMillis()),
+                    coverUrl = if (obj.isNull("coverUrl")) null else obj.optString("coverUrl").takeIf { it.isNotBlank() }
                 )
             )
         }
@@ -183,6 +187,6 @@ class BackupManager(
     }
 
     companion object {
-        private const val BACKUP_VERSION = 1
+        private const val BACKUP_VERSION = 2
     }
 }

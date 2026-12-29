@@ -12,7 +12,8 @@ data class ReadHistoryEntity(
     val coverEntryName: String?,
     val pageIndex: Int,
     val pageCount: Int,
-    val readAt: Long
+    val readAt: Long,
+    val coverUrl: String? = null
 ) {
     fun toDomain(): ReadHistory = ReadHistory(
         comicId = comicId,
@@ -21,7 +22,8 @@ data class ReadHistoryEntity(
         coverEntryName = coverEntryName,
         pageIndex = pageIndex,
         pageCount = pageCount,
-        readAt = readAt
+        readAt = readAt,
+        coverUrl = coverUrl
     )
 
     companion object {
@@ -32,7 +34,8 @@ data class ReadHistoryEntity(
             coverEntryName = history.coverEntryName,
             pageIndex = history.pageIndex,
             pageCount = history.pageCount,
-            readAt = history.readAt
+            readAt = history.readAt,
+            coverUrl = history.coverUrl
         )
     }
 }
